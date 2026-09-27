@@ -1,0 +1,15 @@
+# 重いもの（仮想環境・Omniverse 本体・計算データ）
+.venv/
+.venv-ai/
+.venv-usd2511/
+kit/
+kit-win/
+_work/
+__pycache__/
+*.pyc
+
+# 会社色の強い資料は入れない（private リポジトリでも除外）
+docs/15_会社が目指していること_情報の一元化とすり合わせ削減.md
+docs/上司説明用_5分で伝える.md
+docs/_連携メモ_Claude_Codex.md
+docs/作業記録_ディスク整理.md
