@@ -29,7 +29,7 @@ from physicsnemo.models.pix2pix import Pix2Pix
 from physicsnemo.models.transolver import Transolver
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.path.join(HERE, '..', '_work')
-ROOT = os.path.expanduser('~/omni_cond'); NAME = 'hollow_cylinder_thermal_expansion'
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cae_data'); NAME = 'hollow_cylinder_thermal_expansion'
 dev = 'cuda'; torch.manual_seed(0); np.random.seed(0)
 SCALE = float(os.environ.get('EP_SCALE', '1'))
 spec = importlib.util.spec_from_file_location('fr', os.path.join(HERE, '09_frontistr_to_usd.py')); fr = importlib.util.module_from_spec(spec); spec.loader.exec_module(fr)
@@ -167,7 +167,8 @@ def run_transolver():
 
 
 RUN = {'mlp': run_mlp, 'pix2pix': run_pix2pix, 'transolver': run_transolver}
-path = os.path.join(WORK, '24_shape_summary.json' if SCALE == 1 else '24_shape_trial.json')
+SAVE = os.environ.get('SAVE_MODEL')                   # 例 SAVE_MODEL=1：学習した AI を Omniverse/models/ に保存（結果は別の JSON に書く）
+path = os.path.join(WORK, '24_shape_summary_saved.json' if SAVE else ('24_shape_summary.json' if SCALE == 1 else '24_shape_trial.json'))
 summary = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
 # ものさし（AI なし）
 base = {'S125_Q15': 0.5 * (F[idx['S125_Q10']] + F[idx['S125_Q20']])}
@@ -186,6 +187,11 @@ for name in (sys.argv[1:] or list(RUN)):
         P = P.cpu().numpy() * fs + fm; sc = evaluate(P, ids); sc['infer_ms_121'] = ti * 1000
         res[k] = {kk: vv for kk, vv in sc.items() if not isinstance(vv, list)}; res[k + '_curves'] = {kk: vv for kk, vv in sc.items() if isinstance(vv, list)}
         np.savez(os.path.join(WORK, f'24_pred_{name}_{k}.npz'), P=P.astype(np.float32))
+    if SAVE:   # 重み・正規化の値・入力の作り方の設定を1つのファイルに（別の形で使うときに同じ前処理をするため）
+        os.makedirs(os.path.join(HERE, '..', 'models'), exist_ok=True)
+        torch.save(dict(state_dict=model.state_dict(), fm=fm, fs=fs, method=name, train_cases=TRAIN,
+                        note='pos=(x/0.1, y/0.1, z/0.1*2-1, (r-0.0375)/0.05)、fx=(Q/30, ON経過/300, OFF後/300, ヒーター節点=1)、出力=温度℃・変位µm(x,y,z)・ミーゼスMPa を (値-fm)/fs'),
+                   os.path.join(HERE, '..', 'models', f'24_{name}.pt'))
     summary[name] = res; json.dump(summary, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"{name:10s} 学習 {ttrain:6.0f}秒 推論(121時刻) {res['S200_Q15']['infer_ms_121']:.1f}ms メモリ {res['peak_mem_GB']:.2f}GB  "
           + '  '.join(f"{k}: {res[k]['disp_rel_pct']:.2f}%" for k in TEST), flush=True)

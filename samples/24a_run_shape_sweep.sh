@@ -3,7 +3,7 @@
 #   高さ・ヒーターの大きさ（50×100 mm）・ON 時間（0〜300秒）は元のまま
 # 使い方: bash 24a_run_shape_sweep.sh 1.25:10 1.25:20 1.5:10 1.5:20 1.25:15 2.0:15 2.0:25
 SRC=/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_0_openfoam_hollow_cylinder_heat_transfer
-ROOT=$HOME/omni_cond
+ROOT=$(cd "$(dirname "$0")/.." && pwd)/cae_data
 source /usr/lib/openfoam/openfoam2406/etc/bashrc || true
 for C in "$@"; do
   S=${C%%:*}; Q=${C##*:}; N=S${S/./}_Q$Q; D=$ROOT/$N

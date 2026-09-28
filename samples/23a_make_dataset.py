@@ -4,7 +4,7 @@
 import os, re, importlib.util
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.path.join(HERE, '..', '_work')
-ROOT = os.path.expanduser('~/omni_cond'); NAME = 'hollow_cylinder_thermal_expansion'
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cae_data'); NAME = 'hollow_cylinder_thermal_expansion'
 ORIG = '/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_1_frontistr_hollow_cylinder_thermal_expansion/case'
 spec = importlib.util.spec_from_file_location('fr', os.path.join(HERE, '09_frontistr_to_usd.py')); fr = importlib.util.module_from_spec(spec); spec.loader.exec_module(fr)
 DS = [150, 200, 250, 300, 350, 450, 500]; TIMES = list(range(0, 601, 5))

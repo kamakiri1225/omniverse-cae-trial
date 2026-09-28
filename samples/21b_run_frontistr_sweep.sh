@@ -6,7 +6,7 @@
 SRC_OF=/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_0_openfoam_hollow_cylinder_heat_transfer
 FR=/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_1_frontistr_hollow_cylinder_thermal_expansion/python
 PY=/mnt/d/work/002_CAE/Omniverse/.venv-ai/bin/python
-ROOT=$HOME/omni_cond
+ROOT=$(cd "$(dirname "$0")/.." && pwd)/cae_data
 for P in "$@"; do
   D=$ROOT/Q$P
   for t in $(ls $D | grep -E '^[0-9]+(\.[0-9]+)?$'); do

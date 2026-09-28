@@ -3,7 +3,7 @@
 # 使い方: bash 24e_restart_parallel.sh S20_Q15:14 S20_Q25:14 S125_Q10:4 ...（ケース名:コア数）
 source /usr/lib/openfoam/openfoam2406/etc/bashrc || true
 for C in "$@"; do
-  N=${C%%:*}; NP=${C##*:}; D=$HOME/omni_cond/$N
+  N=${C%%:*}; NP=${C##*:}; D=$(cd "$(dirname "$0")/.." && pwd)/cae_data/$N
   # 前に並列で起動したときの「終わったらまとめる」処理（このケースのフォルダにいる bash）→ mpirun → 計算の順に止める
   for x in bash mpirun chtMultiRegionF; do
     for p in $(pgrep -x $x); do [ "$(readlink /proc/$p/cwd)" = "$D" ] && [ $p != $$ ] && kill $p; done

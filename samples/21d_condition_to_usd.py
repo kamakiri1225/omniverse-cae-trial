@@ -15,7 +15,7 @@ from pxr import Usd, UsdGeom, UsdLux, Vt, Gf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.abspath(os.path.join(HERE, '..', '_work'))
-ROOT = os.path.expanduser('~/omni_cond')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cae_data')
 ORIG = '/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_1_frontistr_hollow_cylinder_thermal_expansion/case'
 NAME = 'hollow_cylinder_thermal_expansion'
 T_SHOW = 300; SCALE = 500.0

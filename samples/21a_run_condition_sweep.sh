@@ -1,11 +1,11 @@
 #!/bin/bash
 # 【条件違いの学習データを作る】ヒーターの強さだけを変えて、102_0（OpenFOAM 熱）を並列で回す
 #   元のケース（15 W）の メッシュ・設定 をコピーし、0/solid/T の Q だけ書き換える
-#   計算は WSL のローカルディスク（~/omni_cond）で行う（/mnt/d より書き込みが速い）
+#   計算は Omniverse/cae_data で行う
 # 使い方: bash 21a_run_condition_sweep.sh 5 10 20 25 30
 set -e
 SRC=/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_0_openfoam_hollow_cylinder_heat_transfer
-ROOT=$HOME/omni_cond
+ROOT=$(cd "$(dirname "$0")/.." && pwd)/cae_data
 source /usr/lib/openfoam/openfoam2406/etc/bashrc || true
 mkdir -p $ROOT
 for P in "$@"; do

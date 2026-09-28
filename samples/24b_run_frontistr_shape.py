@@ -7,7 +7,7 @@
 メッシュの分割数（半径4・円周48・高さ20）は同じなので、どの形でも節点は 5,040 個・同じ並び。
 
 使い方: ../.venv-ai/bin/python 24b_run_frontistr_shape.py <OpenFOAM のケース> <出力先> <直径の倍率>
-例    : ../.venv-ai/bin/python 24b_run_frontistr_shape.py ~/omni_cond/S20_Q15 ~/omni_cond/fr_S20_Q15/case 2.0
+例    : ../.venv-ai/bin/python 24b_run_frontistr_shape.py Omniverse/cae_data/S20_Q15 Omniverse/cae_data/fr_S20_Q15/case 2.0
 """
 import sys
 import shutil

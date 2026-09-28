@@ -31,7 +31,7 @@ from physicsnemo.models.mlp.fully_connected import FullyConnected
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.abspath(os.path.join(HERE, '..', '_work'))
 IMG = os.path.abspath(os.path.join(HERE, '..', 'docs', 'img'))
-ROOT = os.path.expanduser('~/omni_cond')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cae_data')
 ORIG = '/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_1_frontistr_hollow_cylinder_thermal_expansion/case'
 NAME = 'hollow_cylinder_thermal_expansion'
 QS = [5, 10, 15, 20, 25, 30]; TRAIN = [5, 10, 20, 25]; TEST = [15, 30]

@@ -252,7 +252,31 @@ def make_pnemo():
                   + ''.join(anim(f'39_アニメ_shape_{t}.gif', f'形を変えた答え合わせ {t} のアニメーション', f'答え合わせ {t}：温度と変形の分布を、正解と3手法で時間を追って比べたもの（形の変形は拡大、黒の点線＝変形前の形）。') for t in 'ABC'))
     else:
         shape += '<p class="who">（計算中：直径 ×2.0 の解析に時間がかかっている）</p>'
-    methods = (compare + shape + '<h3>今回の手法と、ほかの手法</h3>'
+    # ---- 試験4（前回）・試験5（今回）：まったく違う形 ----
+    j4, j5 = os.path.join(WORK, '25_general_summary.json'), os.path.join(WORK, '26_general_summary.json')
+    gen = ''
+    if os.path.exists(j4) and os.path.exists(j5):
+        R4, R5 = _js.load(open(j4, encoding='utf-8')), _js.load(open(j5, encoding='utf-8'))
+        tags = {'square_pipe': '角パイプ', 'hex_pipe': '六角パイプ', 'L_block': 'L字ブロック', 'plate_2holes': '穴2つの厚板'}
+        def avg(R, key): return sum(R[k][key] for k in tags) / len(tags)
+        rows = (f"<tr><td>試験4（前回）：円筒だけで学習した Transolver</td><td class=\"num\">{avg(R4, 'T_err_mean_K'):.2f} ℃</td><td class=\"num\">{avg(R4, 'mises_err_mean_MPa'):.2f} MPa</td><td>―</td></tr>"
+                + ''.join(f"<tr><td><b>試験5（今回）：{lab}</b></td><td class=\"num\">{avg(R5[m], 'T_err_mean_K'):.2f} ℃</td><td class=\"num\">{avg(R5[m], 'mises_err_mean_MPa'):.2f} MPa</td><td class=\"num\">{R5[m]['train_sec']/60:.0f} 分</td></tr>"
+                          for m, lab in [('mlp', '全結合NN'), ('pix2pix', 'pix2pix'), ('transolver', 'Transolver')]))
+        gen = ('<h3>試験4（前回）：円筒だけで学習した AI を、まったく違う形に使う</h3>'
+               '<p>試験3 で円筒だけを学習した Transolver を、学習し直さずに角パイプ・六角パイプ・L字ブロック・穴2つの厚板に使いました（予測は1形 約1秒、計算は約1〜2時間）。'
+               '<b>結果は、ヒーターの周りの温度を 4〜7 ℃ 低く予測するなど、ほぼ当たりませんでした</b>。原因は、ヒーターの面積（熱流束）を入力に入れていなかったこと、学習した形が円筒だけだったこと、変位の基準（止めた点）が形ごとに違うことでした（連番資料 25）。</p>'
+               + fig('40_まったく違う形_条件.png', '試験4の条件', '学習は円筒6ケースだけ。テストは学習していない4つの形（15 W）。')
+               + '<h3>試験5（今回）：いろいろな形で学習し、3手法を比べる</h3>'
+               '<p>試験4 の原因に対策しました。<b>学習する形を 12 種類増やし（円筒6＋いろいろな形12＝18ケース）、入力に熱流束（熱量÷ヒーター面積）と表面からの距離を足し</b>、変位は全体のずれ・傾きを除いて学習させました。'
+               '全結合NN と pix2pix は、形を断面のマス目に置き直すことで、形が違っても使えるようにしました。答え合わせは試験4 と同じ4つの形（学習には使っていない）です。</p>'
+               + fig('48_試験5_学習とテストの形.png', '試験5の学習とテストの形', '灰色＝学習に使った形、黄色＝答え合わせの形（学習に使わない）、赤＝ヒーター。')
+               + '<div class="tw"><table><thead><tr><th>学習していない4形での平均誤差</th><th>温度</th><th>応力</th><th>学習時間</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+               + fig('45_試験5_誤差の比較.png', '試験5の誤差の比較', '形ごとの誤差。灰色＝試験4（前回）、色＝試験5（今回）の3手法。黒い横線は、マス目を経由するだけで出る誤差（全結合NN・pix2pix の下限）。')
+               + fig('46_試験5_答え合わせ_角パイプ.png', '試験5の答え合わせ 角パイプ', '角パイプの時刻歴。灰色の太線＝正解、点線＝試験4（前回）、印＝試験5 の3手法。')
+               + '<div class="note"><b>わかったこと（試験4・5）：</b>円筒だけで学習した AI は、まったく違う形では当たらない（試験4）。'
+               '<b>形の種類を増やし、熱流束という物理の量を入力に入れると、学習していない形でも温度の誤差が約 1/3 になった</b>（試験5）。'
+               '形が変わる問題では Transolver と pix2pix が有力で、全結合NN は不安定。角に集中する応力はまだ小さめに予測する。詳しくは連番資料 27。</div>')
+    methods = (compare + shape + gen + '<h3>今回の手法と、ほかの手法</h3>'
                '<p>下の表の手法は、<b>どれも今回入れた PhysicsNeMo（無料）に含まれ、プログラムから読み込めることを確認しました</b>。このうち<b>全結合NN・pix2pix・Transolver は、このPCの GPU（Quadro RTX 4000、8GB）で実際に学習・比較まで行いました</b>。ほかの手法も「すぐ使える」わけではなく、手法ごとにデータの形を合わせて自分たちのデータで学習させる必要があります。今回はどれも、PINN のように方程式を学習に組み込んではいません（データだけから学ぶ「データ駆動」型）。</p>'
                '<div class="tw"><table><thead><tr><th>手法</th><th>今回の状態</th><th>このPC（8GB）で</th><th>向いている場面</th><th>PhysicsNeMo の実装</th><th>論文</th></tr></thead><tbody>'
                '<tr><td><b>全結合NN（MLP）</b></td><td><span class="tag t-ok">学習・比較まで実施</span></td><td>◎ 十分可能（0.4GB）</td><td>形が同じで条件だけ変わる</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/mlp" target="_blank" rel="noopener">mlp</a></td><td>―</td></tr><tr><td>U-Net</td><td><span class="tag t-part">読み込みだけ確認</span></td><td>○ 2次元なら可能</td><td>2次元の分布図どうしの変換</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/unet" target="_blank" rel="noopener">unet</a></td><td><a href="https://arxiv.org/abs/1505.04597" target="_blank" rel="noopener">Ronneberger 2015</a></td></tr><tr><td><b>pix2pix</b></td><td><span class="tag t-ok">学習・比較まで実施</span></td><td>○ 可能（生成器のみで0.4GB）</td><td>形の図 → 温度・応力の分布図</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/pix2pix" target="_blank" rel="noopener">pix2pix</a></td><td><a href="https://arxiv.org/abs/1611.07004" target="_blank" rel="noopener">Isola 2017</a></td></tr><tr><td>FNO</td><td><span class="tag t-part">読み込みだけ確認</span></td><td>○〜△ 2次元・中規模まで</td><td>同じ種類の方程式を条件違いで速く解く</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/fno" target="_blank" rel="noopener">fno</a></td><td><a href="https://arxiv.org/abs/2010.08895" target="_blank" rel="noopener">Li 2021</a></td></tr><tr><td>MeshGraphNet</td><td><span class="tag t-part">読み込みだけ確認</span></td><td>○〜△ 数万節点まで</td><td>不規則なメッシュ、形が変わる問題</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/meshgraphnet" target="_blank" rel="noopener">meshgraphnet</a></td><td><a href="https://arxiv.org/abs/2010.03409" target="_blank" rel="noopener">Pfaff 2021</a></td></tr><tr><td><b>Transolver</b></td><td><span class="tag t-ok">学習・比較まで実施</span></td><td>△ 小規模なら可能（5,040点で2.3GB）</td><td>複雑な形・形状違いの比較</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/transolver" target="_blank" rel="noopener">transolver</a></td><td><a href="https://arxiv.org/abs/2402.02366" target="_blank" rel="noopener">Wu 2024</a></td></tr><tr><td>DoMINO</td><td><span class="tag t-part">読み込みだけ確認</span></td><td>×〜△ 縮小版のみ</td><td>車の空力などの大規模問題（CAE Blueprint で使用）</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/models/domino" target="_blank" rel="noopener">domino</a></td><td><a href="https://arxiv.org/abs/2501.13350" target="_blank" rel="noopener">Ranade 2025</a></td></tr><tr><td>PINN</td><td><span class="tag t-part">読み込みだけ確認</span></td><td>○ 小規模な方程式なら可能</td><td>方程式を学習に組み込み、少ないデータでも物理に沿わせる</td><td><a href="https://github.com/NVIDIA/physicsnemo/tree/main/physicsnemo/sym" target="_blank" rel="noopener">sym</a></td><td><a href="https://doi.org/10.1016/j.jcp.2018.10.045" target="_blank" rel="noopener">Raissi 2019</a></td></tr>'

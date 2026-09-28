@@ -13,3 +13,8 @@ docs/15_会社が目指していること_情報の一元化とすり合わせ�
 docs/上司説明用_5分で伝える.md
 docs/_連携メモ_Claude_Codex.md
 docs/作業記録_ディスク整理.md
+
+# 計算データ・学習済みパラメータ（重い／データ同化🟡のサンプル由来）。場所は「データの場所.md」
+cae_data/
+cae_data_pack.tar
+models/

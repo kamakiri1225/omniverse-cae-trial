@@ -15,7 +15,7 @@ AI に覚えさせること（入力 → 出力）
   ものさし：隣の条件を直線でつなぐだけの予測（200＝150と250の平均、500＝350→450 の延長）
   → ON 時間が変わると「OFF になる瞬間」がずれるので、直線でつなぐだけでは合わないはず
 
-実行: ../.venv-ai/bin/python 21c_train_condition_surrogate.py
+実行: ../.venv-ai/bin/python 22c_train_duration_surrogate.py
 """
 import os
 import re
@@ -29,7 +29,7 @@ from physicsnemo.models.mlp.fully_connected import FullyConnected
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.abspath(os.path.join(HERE, '..', '_work'))
 IMG = os.path.abspath(os.path.join(HERE, '..', 'docs', 'img'))
-ROOT = os.path.expanduser('~/omni_cond')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cae_data')
 ORIG = '/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_1_frontistr_hollow_cylinder_thermal_expansion/case'
 NAME = 'hollow_cylinder_thermal_expansion'
 QS = [150, 200, 250, 300, 350, 450, 500]; TRAIN = [150, 250, 300, 350, 450]; TEST = [200, 500]

@@ -4,7 +4,7 @@
 # 使い方: bash 22a_run_duration_sweep.sh 150 200 250 350 450 500
 set -e
 SRC=/mnt/d/work/002_CAE/openfoam/20260505_datadoka/sample/102_0_openfoam_hollow_cylinder_heat_transfer
-ROOT=$HOME/omni_cond
+ROOT=$(cd "$(dirname "$0")/.." && pwd)/cae_data
 source /usr/lib/openfoam/openfoam2406/etc/bashrc || true
 for D in "$@"; do
   C=$ROOT/D$D; rm -rf $C; mkdir -p $C
