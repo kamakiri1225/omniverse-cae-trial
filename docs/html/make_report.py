@@ -12,10 +12,13 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, '..', 'img')
 WORK = os.path.join(HERE, '..', '..', '_work')
-OUT = os.path.join(HERE, '..', 'Omniverse試行報告.html')
+LIGHT = os.environ.get('LIGHT') == '1'     # LIGHT=1：メール用の軽量版（画像を幅 1000px の JPEG、アニメを幅 640px・コマ半分）
+OUT = os.path.join(HERE, '..', 'Omniverse試行報告_軽量版.html' if LIGHT else 'Omniverse試行報告.html')
 
 
 def uri(name, width=1500, crop=None, fmt='PNG'):
+    if LIGHT:
+        width, fmt = min(width, 1000), 'JPEG'
     path = os.path.join(WORK, name[2:]) if name.startswith('w:') else os.path.join(IMG, name)
     im = Image.open(path).convert('RGB')
     if crop:
@@ -46,8 +49,11 @@ def gif_uri(name, width=1000):
     from PIL import ImageSequence
     im = Image.open(os.path.join(IMG, name)); dur = im.info.get('duration', 170); pal = gif_palette()
     h = int(im.height * width / im.width)
-    frames = [f.convert('RGB').resize((width, h), Image.LANCZOS).quantize(palette=pal, dither=Image.Dither.NONE) for f in ImageSequence.Iterator(im)]
-    buf = io.BytesIO(); frames[0].save(buf, 'GIF', save_all=True, append_images=frames[1:], duration=dur, loop=0, optimize=True)
+    step = 2 if LIGHT else 1
+    if LIGHT:
+        width = 640; h = int(im.height * width / im.width)
+    frames = [f.convert('RGB').resize((width, h), Image.LANCZOS).quantize(palette=pal, dither=Image.Dither.NONE) for f in [g.copy() for g in ImageSequence.Iterator(im)][::step]]   # copy()：1コマずつ写しを取る（取らないと全部最後のコマになる）
+    buf = io.BytesIO(); frames[0].save(buf, 'GIF', save_all=True, append_images=frames[1:], duration=dur * step, loop=0, optimize=True)
     return 'data:image/gif;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
@@ -311,6 +317,11 @@ def make_pnemo():
     else:
         part2 += '<p class="who">（計算中）</p>'; one2 = ''
     one = f"ヒーターの強さを変えた6条件で学習・検証。学習していない 15 W で変形の誤差 {q15['disp_rel_pct']:.1f}%、範囲外の 30 W で {q30['disp_rel_pct']:.1f}%（直線でつなぐだけでも同程度）" + one2
+    _j5 = os.path.join(WORK, '26_general_summary.json')
+    if os.path.exists(_j5):
+        _R5 = json.load(open(_j5, encoding='utf-8')); _t = ['square_pipe', 'hex_pipe', 'L_block', 'plate_2holes']
+        _m = {m: sum(_R5[m][k]['T_err_mean_K'] for k in _t) / 4 for m in ('pix2pix', 'transolver')}
+        one += f"。いろいろな形（18ケース）で学習すると、学習していない形でも温度の誤差 {min(_m.values()):.2f}〜{max(_m.values()):.2f} ℃（pix2pix・Transolver、予測は1形 約1秒）"
     return dict(tag='<span class="tag t-ok">動いた</span>', one=one, block=intro + settings + result + omni + note + part2 + methods + first)
 
 
@@ -346,7 +357,7 @@ def build():
 <li>部門ごとに「ツールを乗り換えるか」を決める必要がない。小さく始めて、つなぐ範囲を広げていける</li>
 </ul></div>
 <div class="turbo" aria-hidden="true"></div>
-<p class="meta"><span class="nw">2026-09-26</span> ／ <span class="nw">RTX GPU 搭載PC 1台で試行</span> ／ <span class="nw">練習用サンプル（OpenFOAM・FrontISTR・CAD）</span> ／ <span class="nw">ソフト費用 0円</span></p>
+<p class="meta"><span class="nw">2026-09-26〜28</span> ／ <span class="nw">RTX GPU 搭載PC 1台で試行</span> ／ <span class="nw">練習用サンプル（OpenFOAM・FrontISTR・CAD）</span> ／ <span class="nw">ソフト費用 0円</span></p>
 <nav class="bene" aria-label="目次">
 <a href="#aim"><div class="k">目指す仕組み</div><div class="t">AI が読める形でデータをそろえる</div><div class="s">人向けの画面やバイナリではなく</div></a>
 <a href="#3da"><div class="k">3DA との関係</div><div class="t">3Dに製品情報を結び、設計・製造・検査で活用</div><div class="s">2D図面の要否・正本・版管理は運用で決める</div></a>
@@ -633,7 +644,7 @@ def build():
 {fig("21_Omniverseで水槽内部の水温.png","Omniverseで水槽内部の水温を立体表示","同じ水槽の昇温解析（OpenFOAM）を Omniverse で表示。縦の断面と床近くの断面を同時に、配管と一緒に斜め上から見られる。ParaView では断面を1枚ずつ真正面から見ていた。")}
 </section>''')
 
-    S.append(f'''<footer>作成 2026-09-26 ／ 詳しい記録：D:\\work\\002_CAE\\Omniverse\\docs（連番資料 00〜15）／ 再作成：docs/html/make_report.py</footer>
+    S.append(f'''<footer>作成 2026-09-26・更新 2026-09-28 ／ 詳しい記録：D:\\work\\002_CAE\\Omniverse\\docs（連番資料 00〜27）／ 再作成：docs/html/make_report.py</footer>
 </div>
 <script>
 (function(){{

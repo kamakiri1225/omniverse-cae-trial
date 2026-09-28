@@ -18,3 +18,6 @@ docs/作業記録_ディスク整理.md
 cae_data/
 cae_data_pack.tar
 models/
+
+# メール用の圧縮ファイル（HTML から作り直せる）
+docs/*.zip
