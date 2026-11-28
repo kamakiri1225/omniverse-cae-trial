@@ -6,6 +6,13 @@
 
 ---
 
+## ブラウザで見る（GitHub Pages）
+
+- 🌐 **[Omniverse 試行報告（軽量版）](https://kamakiri1225.github.io/omniverse-cae-trial/docs/Omniverse%E8%A9%A6%E8%A1%8C%E5%A0%B1%E5%91%8A_%E8%BB%BD%E9%87%8F%E7%89%88.html)** … まずはこちら（画像を軽くした版）
+- 🌐 [Omniverse 試行報告（画像を高画質で入れた版）](https://kamakiri1225.github.io/omniverse-cae-trial/docs/Omniverse%E8%A9%A6%E8%A1%8C%E5%A0%B1%E5%91%8A.html)
+
+---
+
 ## まず読むもの
 
 📄 **[docs/README.md](docs/README.md)** … **ドキュメント索引**（ここから入るのが早い）
